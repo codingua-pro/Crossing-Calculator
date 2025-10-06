@@ -1,0 +1,652 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Case Study</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f7f7;
+      margin: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    .container {
+      max-width: 950px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 6px;
+      margin-top: 3px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px;
+      width: 100%;
+      background: #007bff;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+.output {
+  background: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px auto;
+  max-width: 80%;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  color: #333;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  line-height: 1.6;
+}
+
+.output p {
+  margin: 8px 0;
+  padding: 6px 10px;
+  background: #fff;
+  border-radius: 4px;
+  border-left: 4px solid #4CAF50; /* green accent line */
+}
+
+.output b {
+  color: #222;
+  font-weight: 600;
+  margin-right: 5px;
+}
+
+    table {
+      width: 100%;
+      margin-top: 10px;
+      border-collapse: collapse;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="allelements">
+  <h1>Cable Derating Calculator (IEC 60287-3)</h1>
+  <div class="container">
+    <!-- ================== BASIC INPUTS ================== -->
+    <h2>Basic Cable Inputs</h2>
+    <label>Conductor Area (mm²):</label>
+    <input id="A" type="number" value="400">
+
+    <label>Conductor Resistivity (K.m/W):</label>
+    <input id="rho_cr" type="number" value="0.0026">
+
+    <label>T1 (K·m/W):</label>
+    <input id="T1" type="number" value="0.835">
+
+    <label>T2 (K·m/W):</label>
+    <input id="T2" type="number" value="0">
+
+    <label>T3 (K·m/W):</label>
+    <input id="T3" type="number" value="0.09">
+
+    <label>T4 (K·m/W):</label>
+    <input id="T4" type="number" value="0.445">
+
+    <label>n (number of conductors):</label>
+    <input id="n" type="number" value="3">
+
+    <label>λ1 (sheath loss factor):</label>
+    <input id="lambda1" type="number" value="0.135">
+
+    <label>λ2 (armor loss factor):</label>
+    <input id="lambda2" type="number" value="0">
+
+    <label>θmax (°C):</label>
+    <input id="theta_max" type="number" value="85">
+
+    <label>θamb (°C):</label>
+    <input id="theta_amb" type="number" value="25">
+
+    <label>Wd (Dielectric loss W/m):</label>
+    <input id="Wd" type="number" value="2.01">
+
+    <label>R (Conductor AC resistance at 20°C, Ω/m):</label>
+    <input id="R" type="number" value="6.15e-5">
+
+    <label>α20 (Temp coefficient of resistance, 1/°C):</label>
+    <input id="alpha20" type="number" value="0.00393">
+
+    <label>I (Current, A):</label>
+    <input id="I" type="number" value="585">
+
+    <button onclick="calculateBasic()">Calculate Basic Values</button>
+    <div class="output" id="outputBasic"></div>
+
+    <!-- ================== CROSSING INPUTS ================== -->
+    <h2>Crossing Inputs (Δθ(0))</h2>
+    <label>Soil thermal resistivity ρ (°C·m/W):</label>
+    <input id="rho_soil" type="number" value="0.8">
+
+    <label>L (Depth of bottom circuit, m):</label>
+    <input id="L" type="number" value="0.9">
+
+    <label>Lh (Depth of top circuit, m):</label>
+    <input id="Lh" type="number" value="1.2">
+
+    <label>Wh (Heat generated per source, W/m):</label>
+    <input id="Wh" type="number" value="37.61">
+
+    <label>Zh values (comma separated, m):</label>
+    <input id="Zh" type="text" value="0.072,-0.072,0">
+
+    <label>Zr (reference position, m):</label>
+    <input id="Zr" type="number" value="0">
+
+    <button onclick="calculateCrossing()">Calculate First Δθ(0)</button>
+    <div class="output" id="outputCrossing"></div>
+
+    <!-- ================== ITERATION ================== -->
+    <h2>Iteration Refinement (ΔW, γ, Tmh)</h2>
+    <label>Δz (step size, m):</label>
+    <input id="dz" type="number" value="0.01">
+
+    <label>N (number of steps):</label>
+    <input id="N" type="number" value="500">
+    <label>N (TOL):</label>
+    <input id="TOL" type="number" value="0.1">
+
+    <button onclick="calculateIteration()">Run Iteration</button>
+    <div class="output" id="outputIteration"></div>
+  </div>
+  </div>
+<button onclick="generateReport()" id="Repotr_BTN">DF Calculation Summary</button>
+<div id="reportContent" style="display:none;"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    // Store basic values globally for reuse
+    let basic = {};
+
+    // ============= BASIC CALCULATIONS =============
+    function calculateBasic() {
+      const A = parseFloat(document.getElementById("A").value);
+      const rho_cr = parseFloat(document.getElementById("rho_cr").value);
+      const T1 = parseFloat(document.getElementById("T1").value);
+      const T2 = parseFloat(document.getElementById("T2").value);
+      const T3 = parseFloat(document.getElementById("T3").value);
+      const T4 = parseFloat(document.getElementById("T4").value);
+      const n = parseFloat(document.getElementById("n").value);
+      const lambda1 = parseFloat(document.getElementById("lambda1").value);
+      const lambda2 = parseFloat(document.getElementById("lambda2").value);
+      const theta_max = parseFloat(document.getElementById("theta_max").value);
+      const theta_amb = parseFloat(document.getElementById("theta_amb").value);
+      const Wd = parseFloat(document.getElementById("Wd").value);
+      const R = parseFloat(document.getElementById("R").value);
+      const alpha20 = parseFloat(document.getElementById("alpha20").value);
+      const I = parseFloat(document.getElementById("I").value);
+
+      const TL = rho_cr / (A * 1e-6);
+      const Tr = T1 + n * (T2 + T3 + T4);
+      const T = T1 + n * ((1 + lambda1) * T2 + (1 + lambda1 + lambda2) * (T3 + T4));
+      const dtheta_max = theta_max - theta_amb;
+      const dtheta_d = Wd * (T1 / 2 + n * (T2 + T3 + T4));
+      const dW0 = (R * alpha20 * I * I) / (1 + (alpha20 * (theta_max - 20)));
+
+      // Save globally
+      basic = {TL, Tr, T, dtheta_max, dtheta_d, dW0};
+
+      let result = `
+        <p><b>TL:</b> ${TL.toFixed(6)} K·m/W</p>
+        <p><b>Tr:</b> ${Tr.toFixed(6)} °C·m/W</p>
+        <p><b>T:</b> ${T.toFixed(6)} °C·m/W</p>
+        <p><b>Δθmax:</b> ${dtheta_max.toFixed(2)} °C</p>
+        <p><b>Δθd:</b> ${dtheta_d.toFixed(6)} °C</p>
+        <p><b>ΔW0:</b> ${dW0.toFixed(6)} W/m</p>
+      `;
+      document.getElementById("outputBasic").innerHTML = result;
+    }
+
+    // ============= FIRST Δθ(0) =============
+    let firstDeltaTheta = 0;
+    let sumWhLn = 0;
+
+    function calculateCrossing() {
+      const rho = parseFloat(document.getElementById("rho_soil").value);
+      const L = parseFloat(document.getElementById("L").value);
+      const Lh = parseFloat(document.getElementById("Lh").value);
+      const Wh = parseFloat(document.getElementById("Wh").value);
+      const Zh_vals = document.getElementById("Zh").value.split(",").map(Number);
+      const Zr = parseFloat(document.getElementById("Zr").value);
+
+      let rows = "";
+      sumWhLn = 0;
+
+      Zh_vals.forEach((Zh, idx) => {
+        const numerator = Math.pow(L + Lh, 2) + Math.pow(Zr - Zh, 2);
+        const denominator = Math.pow(L - Lh, 2) + Math.pow(Zr - Zh, 2);
+        const lnTerm = Math.log(numerator / denominator);
+        const xWh = lnTerm * Wh;
+        sumWhLn += xWh;
+
+        rows += `<tr>
+          <td>Crossing ${idx + 1}</td>
+          <td>${Wh.toFixed(2)}</td>
+          <td>${L}</td>
+          <td>${Lh}</td>
+          <td>${Zh}</td>
+          <td>${Zr}</td>
+          <td>${lnTerm.toFixed(4)}</td>
+          <td>${xWh.toFixed(2)}</td>
+        </tr>`;
+      });
+
+      firstDeltaTheta = (rho / (4 * Math.PI)) * sumWhLn;
+
+      let table = `
+        <table>
+          <tr>
+            <th>Details</th><th>Wh</th><th>L</th><th>Lh</th><th>Zh</th><th>Zr</th>
+            <th>ln(...) term</th><th>xWh</th>
+          </tr>
+          ${rows}
+          <tr><td colspan="7"><b>Total</b></td><td><b>${sumWhLn.toFixed(2)}</b></td></tr>
+        </table>
+      `;
+
+      document.getElementById("outputCrossing").innerHTML =
+        `<p><b>First Δθ(0):</b> ${firstDeltaTheta.toFixed(4)} °C</p>` + table;
+    }
+
+// ============= ITERATION (with convergence + DF) =============
+// ============= ITERATION (log Tmh per Zh at each iteration with dz details) =============
+function calculateIteration() {
+  const dz   = parseFloat(document.getElementById("dz").value);
+  const N    = parseInt(document.getElementById("N").value, 10);
+  const Wh   = parseFloat(document.getElementById("Wh").value);
+  const rho  = parseFloat(document.getElementById("rho_soil").value);
+  const L    = parseFloat(document.getElementById("L").value);
+  const Lh   = parseFloat(document.getElementById("Lh").value);
+  const Zr   = parseFloat(document.getElementById("Zr").value);
+  const Zh_vals = document.getElementById("Zh").value.split(",").map(s => Number(s.trim())).filter(Number.isFinite);
+
+  const tolInput = document.getElementById("TOL");
+  const tol = Number.isFinite(parseFloat(tolInput?.value)) ? parseFloat(tolInput.value) : 1e-4;
+
+  const { TL, Tr, T, dtheta_max, dtheta_d, dW0 } = basic;
+
+  let deltaTheta    = firstDeltaTheta;
+  let deltaThetaNew = 0;
+
+  let iter = 0;
+  const maxIter = 50;
+
+  const iterationLog = [];
+
+  while (iter < maxIter) {
+    const dW = dW0 * (1 - deltaTheta / (dtheta_max - dtheta_d));
+
+    const gammaInner = ((1 - (dW * T))*TL) / Tr;
+    const gamma = Math.sqrt(gammaInner);
+
+
+    deltaThetaNew = 0;
+    const prefactor = (rho * (Math.exp(gamma * dz) - 1)) / (4 * Math.PI);
+
+    const Tmh_values = [];
+
+    Zh_vals.forEach(Zh => {
+      let sumV = 0;
+      const Tmh_detail = []; // <-- NEW array for each dz step
+
+      for (let v = 1; v <= N; v++) {
+        const Zterm = Math.abs(Zr - Zh) + v * dz;
+        const num = (L + Lh) * (L + Lh) + Zterm * Zterm;
+        const den = (L - Lh) * (L - Lh) + Zterm * Zterm;
+        const lnTerm = Math.log(num / den);
+        const partial = Math.exp(-v * gamma * dz) * lnTerm;
+
+        sumV += partial;
+        Tmh_detail.push({ v, Zterm, lnTerm, partial,prefactor,gamma,dW,TL,Tr,T });
+      }
+
+      const Tmh = prefactor * sumV;
+      const contrib = Tmh * Wh;
+
+      Tmh_values.push({ Zh, Tmh, contrib, Tmh_detail });
+      deltaThetaNew += contrib;
+    });
+
+    const diff = Math.abs(deltaThetaNew - deltaTheta);
+    const DF_i = Math.sqrt(Math.max(1 - (deltaThetaNew / (dtheta_max - dtheta_d)), 0));
+
+    iterationLog.push({
+      iter: iter + 1,
+      deltaThetaNew,
+      gamma,
+      dW,
+      diff,
+      DF_i,
+      Tmh_values
+    });
+
+    if (diff < tol) break;
+    deltaTheta = deltaThetaNew;
+    iter++;
+  }
+
+  const DF = Math.sqrt(Math.max(1 - (deltaThetaNew / (dtheta_max - dtheta_d)), 0));
+  const Iiso = parseFloat(document.getElementById("I").value);
+  const Iderated = Iiso * DF;
+
+  // Iteration summary table
+  let rowsIter = "";
+  iterationLog.forEach(r => {
+    rowsIter += `<tr>
+      <td>${r.iter}</td>
+      <td>${r.deltaThetaNew.toFixed(6)}</td>
+      <td>${r.gamma.toFixed(6)}</td>
+      <td>${r.dW.toExponential(4)}</td>
+      <td>${r.diff.toExponential(4)}</td>
+      <td>${r.DF_i.toFixed(3)}</td>
+    </tr>`;
+  });
+
+  const iterTable = `
+    <h3>Iteration summary</h3>
+    <table border="1" style="border-collapse:collapse;width:100%;margin-top:10px;">
+      <tr>
+        <th>#</th><th>Δθ(0) (°C)</th><th>γ</th><th>ΔW (W/m)</th>
+        <th>|Δθ<sub>n</sub>-Δθ<sub>n-1</sub>|</th><th>DF (per iter)</th>
+      </tr>
+      ${rowsIter}
+    </table>
+  `;
+
+  // Tmh per Zh per Iteration table
+  let rowsTmh = "";
+  iterationLog.forEach(r => {
+    r.Tmh_values.forEach((item, idx) => {
+      rowsTmh += `<tr>
+        <td>${r.iter}</td>
+        <td>${idx+1}</td>
+        <td>${item.Zh.toFixed(2)}</td>
+        <td>${item.Tmh.toFixed(6)}</td>
+        <td>${item.contrib.toFixed(6)}</td>
+      </tr>`;
+    });
+  });
+
+  const tmhTable = `
+    <h3>Tmh per Zh (summary)</h3>
+    <table border="1" style="border-collapse:collapse;width:100%;margin-top:10px;">
+      <tr>
+        <th>Iteration</th><th>Zh #</th><th>Zh (m)</th>
+        <th>Tmh (K·m/W)</th><th>Contribution (°C)</th>
+      </tr>
+      ${rowsTmh}
+    </table>
+  `;
+
+
+
+
+
+  const html = `
+    <p><b>Final Iteration Count:</b> ${iterationLog.length}</p>
+    <p><b>Converged Δθ(0):</b> ${deltaThetaNew.toFixed(6)} °C</p>
+    <p><b>Derating Factor (DF):</b> ${DF.toFixed(3)}</p>
+    <p><b>Derated Current:</b> ${Iderated.toFixed(2)} A (from ${Iiso} A)</p>
+    ${iterTable}
+
+
+  `;
+  document.getElementById("outputIteration").innerHTML = html;
+}
+
+
+
+  // 1. اجمع المدخلات...............................................................
+
+function generateReport() {
+ 
+  // 1. اجمع المدخلات
+  const inputs = {
+    CSA : document.getElementById("A").value +"   mm²,size of rated cable" ,
+    ρcr_rho_cr: document.getElementById("rho_cr").value+"   K.m/W,thermal resistance of copper",
+    T1: document.getElementById("T1").value +"   K.m/W ,Thermal resistance per core between conductor and sheath",
+    T2: document.getElementById("T2").value +"   K.m/W ,Thermal resistance between sheath and armour",
+    T3: document.getElementById("T3").value +"   K.m/W ,Thermal resistance of external serving",
+    T4: document.getElementById("T4").value +"   K.m/W ,Thermal resistance of surrounding medium",
+    n: document.getElementById("n").value +"   number of load carrying conductors in the cable",
+    λ1_lambda1 : document.getElementById("lambda1").value +"   sheath/screen loss factor",
+    λ2_lambda2: document.getElementById("lambda2").value +"   armour loss factor",
+    theta_max: document.getElementById("theta_max").value +"   °C,maximum operating temp",
+    theta_amb: document.getElementById("theta_amb").value +"   °C,ground ambient temp",
+    Wd: document.getElementById("Wd").value +"   W/m,dielectric losses(shall not be considered when Uo < 127 kV)",
+    R: document.getElementById("R").value +"   Ω/m,AC resistance",
+    alpha: document.getElementById("alpha20").value +"   constant mass temperature coefficient at 20ºC",
+    I: document.getElementById("I").value +"   A,permissible rating of the cable when isolated",
+    ρ_rho_soil: document.getElementById("rho_soil").value +"  soil thermal resistivity",
+    L: document.getElementById("L").value +"   m,depth of laying of the rated cable",
+    Lh: document.getElementById("Lh").value +"   m,depth of laying of the heat source (the other cable)",
+    Wh: document.getElementById("Wh").value +"   W/m,Total Joule losses of the heat source (the other cable)",
+    Zh: document.getElementById("Zh").value +"   points of hottest cable",
+    Zr: document.getElementById("Zr").value +"   z (point of hottest cable)",
+    dz: document.getElementById("dz").value +"   m,Length of an interval used in the calculations",
+    N: document.getElementById("N").value +"   number of intervals",
+    
+  };
+
+  // 2. النتائج
+  const basicResult = document.getElementById("outputBasic").innerHTML;
+  const crossingResult = document.getElementById("outputCrossing").innerHTML;
+  const iterationResult = document.getElementById("outputIteration").innerHTML;
+
+  // 3. صياغة التقرير
+  const reportHTML = `
+    <h1 style="text-align:center;">Cable Derating Report (IEC 60287-3)</h1>
+    <div class="report-section">
+    <h2 style="text-align:center;">Definitions & Symbols</h2>
+
+    <table class="meta">
+      <tr>
+        <td style="width:160px;"><b>CABLE</b></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td><b>STUDY</b></td>
+        <td>Calculation Sheet for Steady-State Cable Rating (IEC 60287)</td>
+      </tr>
+      <tr>
+        <td><b>Date</b></td>
+        <td>19-May-2022</td>
+      </tr>
+      <tr>
+        <td><b>Formation</b></td>
+        <td>Flat</td>
+      </tr>
+      <tr>
+        <td><b>Backfill</b></td>
+        <td>Considering the crossing circuits</td>
+      </tr>
+    </table>
+
+    <h3>List of Symbols</h3>
+    <table class="sym-table">
+      <tr><th style="width:110px;">Symbol</th><th>Description</th></tr>
+
+      <tr><td><b>A</b> (mm²)</td><td>Conductor cross sectional area</td></tr>
+      <tr><td><b>DF</b> (–)</td><td>Ratio of permissible current with crossing heat sources to isolated cable current (derating factor)</td></tr>
+      <tr><td><b>I</b> (A)</td><td>Maximum permissible current of the rated cable when isolated</td></tr>
+      <tr><td><b>L</b> (m)</td><td>Depth of laying to cable axis of the rated cable</td></tr>
+      <tr><td><b>Lh</b> (m)</td><td>Depth of laying of heat source h</td></tr>
+      <tr><td><b>N</b> (–)</td><td>Number of intervals in the spatial discretization</td></tr>
+
+      <tr><td><b>T1</b> (K·m/W)</td><td>Thermal resistance per core between conductor and screen/sheath</td></tr>
+      <tr><td><b>T2</b> (K·m/W)</td><td>Thermal resistance between screen and LAT</td></tr>
+      <tr><td><b>T3</b> (K·m/W)</td><td>Thermal resistance of external serving of the cable</td></tr>
+      <tr><td><b>T4</b> (K·m/W)</td><td>Thermal resistance between cable surface and surrounding medium</td></tr>
+      <tr><td><b>Tmh</b> (K·m/W)</td><td>Mutual thermal resistance between cable and heat source</td></tr>
+      <tr><td><b>T</b> (K·m/W)</td><td>Equivalent thermal resistance of cable per conductor</td></tr>
+      <tr><td><b>Tr</b> (K·m/W)</td><td>Total thermal resistance of cable per conductor</td></tr>
+      <tr><td><b>TL</b> (K·m/W)</td><td>Thermal longitudinal resistance of a conductor</td></tr>
+
+      <tr><td><b>Wd</b> (W/m)</td><td>Dielectric losses per unit length per phase</td></tr>
+      <tr><td><b>Wg</b> (W/m)</td><td>Heat generated in the rated cable due to conductor losses at 20&nbsp;°C</td></tr>
+      <tr><td><b>Wh</b> (W/m)</td><td>Heat generated by external heat source h</td></tr>
+
+      <tr><td><b>K</b> (–)</td><td>Number of heat sources crossing the rated cable</td></tr>
+      <tr><td><b>Zr</b> (m)</td><td>z-coordinate of hottest point on the rated cable route when several crossings are considered</td></tr>
+      <tr><td><b>Zmax</b> (m)</td><td>Distance from hottest point to where longitudinal heat flux is negligible</td></tr>
+      <tr><td><b>n</b> (–)</td><td>Number of cores</td></tr>
+
+      <tr><td><b>α20</b> (K⁻¹)</td><td>Temperature coefficient of electrical resistivity at 20&nbsp;°C</td></tr>
+      <tr><td><b>β</b> (rad)</td><td>Crossing angle</td></tr>
+      <tr><td><b>γ</b> (m⁻¹)</td><td>Attenuation factor</td></tr>
+      <tr><td><b>λ1</b> (–)</td><td>Sheath/screen loss factor (ratio to total conductor losses)</td></tr>
+      <tr><td><b>λ2</b> (–)</td><td>Armour loss factor (ratio to total conductor losses)</td></tr>
+
+      <tr><td><b>f</b> (Hz)</td><td>Power frequency</td></tr>
+      <tr><td><b>ρ</b> (K·m/W)</td><td>Soil thermal resistivity</td></tr>
+      <tr><td><b>ρ<sub>cr</sub></b> (K·m/W)</td><td>Conductor thermal resistivity</td></tr>
+      <tr><td><b>θ<sub>Max</sub></b> (°C)</td><td>Maximum permissible conductor temperature</td></tr>
+
+      <tr><td><b>Δθ<sub>d</sub></b> (K)</td><td>Conductor temperature rise due to dielectric losses</td></tr>
+      <tr><td><b>Δθ<sub>max</sub></b> (K)</td><td>Maximum permissible conductor temperature rise above ambient</td></tr>
+      <tr><td><b>Δθ(z)</b> (K)</td><td>Temperature rise of rated cable conductors at position z due to crossings</td></tr>
+      <tr><td><b>Δθ(0)</b> (K)</td><td>Temperature rise of rated cable conductors at hottest point (z=0)</td></tr>
+      <tr><td><b>Δθ<sub>uh</sub>(z)</b> (K)</td><td>Temperature rise due to source h, without longitudinal heat flux</td></tr>
+
+      <tr><td><b>ΔW</b> (W/K·m)</td><td>Incremental heat generated due to change of conductor resistance</td></tr>
+      <tr><td><b>Δz</b> (m)</td><td>Interval length used in calculations</td></tr>
+
+      <tr><td><b>R</b> (Ω/m)</td><td>AC resistance of conductor at maximum operating temperature</td></tr>
+      <tr><td><b>s</b> (mm)</td><td>Axial spacing between conductors</td></tr>
+      <tr><td><b>S</b> (m)</td><td>Axial spacing between adjacent phases (assumed equidistant)</td></tr>
+
+      <tr><td><b>tan&nbsp;δ</b> (–)</td><td>Loss factor of XLPE insulation (IEC 60287-1-1)</td></tr>
+      <tr><td><b>U<sub>0</sub></b> (V)</td><td>Phase-to-ground voltage</td></tr>
+      <tr><td><b>ε</b> (–)</td><td>Relative permittivity of XLPE (IEC 60287-1-1)</td></tr>
+      <tr><td><b>ρ<sub>c</sub></b> (K·m/W)</td><td>Thermal resistivity of the backfill</td></tr>
+      <tr><td><b>ω</b> (rad/s)</td><td>Power angular velocity (= 2πf)</td></tr>
+      <tr><td><b>Reference Standards:</b></td><td></td></tr>
+      <tr><td><b>IEC 60287-1-1</b></td><td>Electric cables – Calculation of the current rating – Part 1-1: Current rating equations (100 % load factor) and
+      calculation of losses – General</td></tr>
+
+      <tr><td><b>IEC 60287-2-1</b></td><td>Electric cables – Calculation of the current rating – Part 2-1: Thermal resistance – Calculation of thermal
+      resistance</td></tr>
+      <tr><td><b>IEC 60287-2-2</b></td><td>Electric cables - Calculation of the current rating - Part 2: Thermal resistance - Section 2: A method for
+      calculating reduction factors for groups of cables in free air, protected from solar radiation</td></tr>
+      <tr><td><b>IEC 60287-3-3</b></td><td>Electric cables – Calculation of the current rating – Part 3-3: Sections on operating conditions –Cables crossing
+      external heat sources</td></tr>
+
+      </table>
+      </div>
+
+
+    
+    <h2>📌 Cable Input Data</h2>
+    <table border="1" style="border-collapse:collapse;width:100%;">
+      ${Object.entries(inputs).map(([k,v])=>`<tr><td><b>${k}</b></td><td>${v}</td></tr>`).join("")}
+    </table>
+
+    <h2>🧮 Basic Calculations</h2>
+      <div style="text-align:center; margin: 20px 0;">
+        <img src="calc1.png" alt="IEC 60287 Calculation Diagram" 
+            style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <p style="font-size: 14px; color: #555; margin-top: 8px;">Figure: Example of IEC 60287-3-3 Calculation</p>
+      </div>
+
+
+
+    <div id="outputBasic"  class="output"
+     style="background:#f9f9f9; border:1px solid #ddd; border-radius:8px; padding:20px; margin:20px auto; max-width:80%; font-family:Arial, sans-serif; font-size:15px; color:#333; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+    ${basicResult}
+     </div>
+
+
+    <h2>🔀 First Δθ(0) from Crossing</h2>
+      <div style="text-align:center; margin: 20px 0;">
+        <img src="calc3.png" alt="IEC 60287 Calculation Diagram" 
+            style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <p style="font-size: 14px; color: #555; margin-top: 8px;">Figure: Example of IEC 60287-3-3 Calculation</p>
+      </div>
+
+    <div id="outputBasic"  class="output"
+     style="background:#f9f9f9; border:1px solid #ddd; border-radius:8px; padding:20px; margin:20px auto; max-width:80%; font-family:Arial, sans-serif; font-size:15px; color:#333; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+    ${crossingResult}
+     </div>
+
+
+    <h2>🔁 Iteration Refinement</h2>
+      <div style="text-align:center; margin: 20px 0;">
+        <img src="calc2.png" alt="IEC 60287 Calculation Diagram" 
+            style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <p style="font-size: 14px; color: #555; margin-top: 8px;">Figure: Example of IEC 60287-3-3 Calculation</p>
+      </div>
+      <div style="text-align:center; margin: 20px 0;">
+        <img src="calc5.png" alt="IEC 60287 Calculation Diagram" 
+            style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <p style="font-size: 14px; color: #555; margin-top: 8px;">Figure: Example of IEC 60287-3-3 Calculation</p>
+      </div>
+
+      <div style="text-align:center; margin: 20px 0;">
+        <img src="calc6.png" alt="IEC 60287 Calculation Diagram" 
+            style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <p style="font-size: 14px; color: #555; margin-top: 8px;">Figure: Example of IEC 60287-3-3 Calculation</p>
+      </div>
+
+
+    <div id="outputBasic"  class="output"
+     style="background:#f9f9f9; border:1px solid #ddd; border-radius:8px; padding:20px; margin:20px auto; max-width:80%; font-family:Arial, sans-serif; font-size:15px; color:#333; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+      ${iterationResult}
+    </div>
+
+
+    <p style="margin-top:30px;text-align:center;font-size:12px;">
+      Generated automatically by Cable Derating Calculator
+    </p>
+  `;
+
+  // 4. ضع التقرير في DIV
+  const reportDiv = document.getElementById("reportContent");
+  reportDiv.innerHTML = reportHTML;
+  reportDiv.style.display = "block"; // لو عايز تشوفه قبل التصدير
+
+  // 5. مرر الـ element نفسه لـ html2pdf
+  const opt = {
+    margin: 0.5,
+    filename: 'Cable_Derating_Report.pdf',
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2 },
+    jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(reportDiv).save();
+  document.getElementById("allelements").innerHTML = "";
+
+}
+
+
+  </script>
+  
+</body>
+</html>
