@@ -640,12 +640,10 @@ function generateReport() {
     html2canvas: { scale: 2 },
     jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
   };
-  html2pdf().set(opt).from(reportDiv).save();
- .then(() => {
+
       // Safe to clear now
       document.getElementById("allelements").innerHTML = "";
       document.getElementById("Repotr_BTN").style.display = "none";
-    });
 
 }
 
@@ -654,5 +652,6 @@ function generateReport() {
   
 </body>
 </html>
+
 
 
