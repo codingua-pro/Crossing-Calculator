@@ -84,6 +84,11 @@
       padding: 8px;
       text-align: center;
     }
+    #Repotr_BTN{
+      width: 60%;
+    }
+    
+    
   </style>
 </head>
 <body>
@@ -170,14 +175,14 @@
 
     <label>N (number of steps):</label>
     <input id="N" type="number" value="500">
-    <label>N (TOL):</label>
+    <label>Theta Tolerance:</label>
     <input id="TOL" type="number" value="0.1">
 
     <button onclick="calculateIteration()">Run Iteration</button>
     <div class="output" id="outputIteration"></div>
   </div>
   </div>
-<button onclick="generateReport()" id="Repotr_BTN">DF Calculation Summary</button>
+<button onclick="generateReport()" id="Repotr_BTN">Calculations Summary</button>
 <div id="reportContent" style="display:none;"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -652,6 +657,7 @@ function generateReport() {
   
 </body>
 </html>
+
 
 
 
