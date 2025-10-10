@@ -84,8 +84,15 @@
       padding: 8px;
       text-align: center;
     }
+    #Repotr_BTNd{
+      width: 100%;
+      text-align: center;
+    }
+
     #Repotr_BTN{
       width: 60%;
+      text-align: center;
+      background-color: #af4c4c;
     }
     
     
@@ -182,7 +189,7 @@
     <div class="output" id="outputIteration"></div>
   </div>
   </div>
-<button onclick="generateReport()" id="Repotr_BTN">Calculations Summary</button>
+<div id="Repotr_BTNd"><button onclick="generateReport()" id="Repotr_BTN">Calculations Summary</button></div>
 <div id="reportContent" style="display:none;"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -657,6 +664,7 @@ function generateReport() {
   
 </body>
 </html>
+
 
 
 
